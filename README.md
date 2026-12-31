@@ -9,7 +9,7 @@
 ## Install
 
 ```bash
-claude plugin marketplace add jmcgeeuva/stardeck
+claude plugin marketplace add jmcgeeuva/canarydeck
 claude plugin install canarydeck@canarydeck
 ```
 
