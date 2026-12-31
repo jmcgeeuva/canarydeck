@@ -14,10 +14,10 @@ let settingPhrase = ''
 
 const asPhrase = (v: string): string | null => (v.trim() === '' ? null : v)
 
-const snapAtom = atom({ plugin: 'stardeck', key: 'snap' } as const, null)
+const snapAtom = atom({ plugin: 'canarydeck', key: 'snap' } as const, null)
 // Bumped only when the phrase is saved or turned off, to rebuild the pane's text box.
-const paneAtom = atom({ plugin: 'stardeck', key: 'pane' } as const, 0)
-const tickAtom = atom({ plugin: 'stardeck', key: 'tick' } as const, 0)
+const paneAtom = atom({ plugin: 'canarydeck', key: 'pane' } as const, 0)
+const tickAtom = atom({ plugin: 'canarydeck', key: 'tick' } as const, 0)
 
 // ---------- live numbers (module state; a reload starts them over) ----------
 

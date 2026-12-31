@@ -73,7 +73,7 @@ test('the band draws on the desktop', async ($, on) => {
   on('state.get', (_, e) => (e.key === 'snap' ? { value: { version: 1, value: base } } : { value: { version: 1, value: 0 } }))
   on('clock.now', () => ({ value: NOW }))
   const ui = await $.ui.mount({
-    plugin: 'stardeck',
+    plugin: 'canarydeck',
     surface: 'desktop',
     component: 'AbovePrompt',
     props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 160 },

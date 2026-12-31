@@ -1,14 +1,14 @@
 {
-  "name": "stardeck",
+  "name": "canarydeck",
   "owner": {
-    "name": "orzanai"
+    "name": "jmcgeeuva"
   },
   "metadata": {
-    "description": "stardeck: a cozy space theme and usage deck for Claude Code."
+    "description": "canarydeck: an instruction-drift canary and display-only usage deck for Claude Code. Based on orzanai/stardeck."
   },
   "plugins": [
     {
-      "name": "stardeck",
+      "name": "canarydeck",
       "source": "./"
     }
   ]

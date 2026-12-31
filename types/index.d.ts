@@ -41,6 +41,6 @@ export type Snap = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'stardeck': { snap: Snap | null; tick: number; shells: string[]; pane: number }
+    'canarydeck': { snap: Snap | null; tick: number; shells: string[]; pane: number }
   }
 }
