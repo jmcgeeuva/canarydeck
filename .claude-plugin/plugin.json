@@ -1,19 +1,21 @@
 {
-  "name": "stardeck",
+  "name": "canarydeck",
   "version": "0.1.3",
-  "description": "Display-only usage deck above the prompt: usage limit pace, context, prompt-cache timer, turn tokens. Fork of orzanai/stardeck 0.1.3 with theme, backdrop, git, shell tracking and text rewrites removed.",
+  "description": "A canary that turns red when Claude's replies stop starting with your chosen phrase, in a display-only usage deck above the prompt: usage limit pace, context, prompt-cache timer, turn tokens. Based on orzanai/stardeck.",
   "author": {
-    "name": "orzanai"
+    "name": "jmcgeeuva",
+    "url": "https://github.com/jmcgeeuva"
   },
   "license": "MIT",
-  "homepage": "https://github.com/orzanai/stardeck",
-  "repository": "https://github.com/orzanai/stardeck",
+  "homepage": "https://github.com/jmcgeeuva/stardeck",
+  "repository": "https://github.com/jmcgeeuva/stardeck",
   "keywords": [
-    "theme",
-    "mod",
+    "canary",
+    "claude-md",
+    "usage",
+    "context",
     "dashboard",
-    "space",
-    "lofi"
+    "mod"
   ],
   "network": {
     "hosts": []

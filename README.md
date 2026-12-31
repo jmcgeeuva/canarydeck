@@ -1,10 +1,34 @@
-# stardeck (display-only fork)
+# canarydeck
 
-A small hi-fi deck above the prompt in [Claude Code](https://claude.com/claude-code) that shows the few numbers worth watching while you work, plus a canary that tells you when the model has stopped following a standing instruction. This is a display-only fork of [orzanai/stardeck](https://github.com/orzanai/stardeck) 0.1.3; see the fork notes below for what was removed and why.
-
-## The deck
+**A canary for Claude Code: a bird above the prompt that turns red when Claude stops following a standing instruction.** It sits in a small hi-fi deck with the few numbers worth watching while you work.
 
 ![the deck: 5-hour limit, context, cache timer, last turn tokens and the canary](assets/deck.png)
+
+> Built on [stardeck](https://github.com/orzanai/stardeck) by [orzanai](https://github.com/orzanai), who designed the original deck. This fork adds the canary and strips the plugin down to display-only. If you like the look, star theirs too. If the canary is useful, a star here helps others find it.
+
+## Install
+
+```bash
+claude plugin marketplace add jmcgeeuva/stardeck
+claude plugin install canarydeck@canarydeck
+```
+
+To remove it: `claude plugin uninstall canarydeck@canarydeck && claude plugin marketplace remove canarydeck`.
+
+## Set up the canary
+
+Long sessions, context compaction and summaries can silently drop your standing instructions. The canary uses one easy-to-check instruction as a probe.
+
+1. Add a line to your global `~/.claude/CLAUDE.md`, for example: ``Start every reply with `Captain,` ``
+2. Click the deck in the desktop app, type the same phrase (`Captain,`) and press Enter.
+
+- **Yellow bird:** every final answer so far has started with the phrase.
+- **Red bird with a ring and a slash:** at least one answer did not. It stays red for the session, a sign to start a fresh one before trusting that Claude still has your other instructions.
+- **Grey bird:** no phrase is set, so nothing is checked. This is the default.
+
+It checks one phrase, so it is a drift signal, not proof that every rule is being followed. In a terminal the deck can't be clicked: set the phrase with the `canaryPhrase` option instead. That option and the finer details are in the [fork notes](FORK_NOTES.md#canary-icon-added-on-this-branch).
+
+## The rest of the deck
 
 From left to right:
 
@@ -13,38 +37,29 @@ From left to right:
 - **Context ring.** How full the conversation's context is. From 70% it switches to how many tokens are left.
 - **Prompt-cache timer.** A countdown, in glowing amber digits, of how long the conversation stays cached. Reply before it runs out and the next turn reuses the cache. When it goes cold in a big conversation, the deck says how many tokens the next turn will re-send.
 - **Turn tokens.** Tokens used this turn (while Claude works) or last turn, with a bar for how much of it came from the cache.
-- **Canary.** A bird that shows whether replies still start with your chosen phrase (see "Canary icon" below).
 
 The rings and bars go sage, then amber, then rose as things fill up. When the deck doesn't fit, it drops the turn tokens first, then the timer; the limit and context rings always stay. In a terminal the same numbers show as one quiet line of text.
 
-Not in this fork: the git chips, the background-task chip, the theme and the desktop backdrop. They were removed to keep the plugin display-only.
+The original's theme, starfield backdrop, git chips and background-task chip are not in this fork. If you want those, use [stardeck](https://github.com/orzanai/stardeck).
 
 ## What it runs, reads and sends
 
 The plugin sends nothing anywhere: it makes no network requests, and it has no analytics or telemetry. It runs no subprocesses and reads no files.
 
-- **Reads from Claude Code itself:** your plan's usage limits, how full the context is, the prompt-cache state, and token counts for each model request, through the plugin API. The canary also reads the first characters of each final answer, as described below.
+- **Reads from Claude Code itself:** your plan's usage limits, how full the context is, the prompt-cache state, and token counts for each model request, through the plugin API. The canary also compares the first characters of each final answer with your phrase, and keeps only a yes/no result.
 - **Keeps:** the last numbers it showed, in the session's plugin state, so the deck survives a reload, and the canary phrase you set, in the plugin store.
 - **Changes:** nothing. It doesn't touch your settings, permissions, files, theme or prompts.
 
-## Install (this fork)
-
-This fork is installed from a local clone, so nothing updates by itself:
-
-```bash
-git clone https://github.com/jmcgeeuva/stardeck && cd stardeck && git checkout display-only
-claude plugin marketplace add "$PWD"
-claude plugin install stardeck@stardeck
-```
-
-To remove it: `claude plugin uninstall stardeck@stardeck && claude plugin marketplace remove stardeck`.
+What was removed from the original and why, with security scan results, is in [FORK_NOTES.md](FORK_NOTES.md).
 
 ## Develop
 
+From a clone of this repo:
+
 ```bash
-claude --plugin-dir ./stardeck      # run it from the folder
-claude plugin test ./stardeck       # tests
-claude plugin validate ./stardeck   # what the engine will load or refuse
+claude --plugin-dir .      # run it from the folder
+claude plugin test .       # tests
+claude plugin validate .   # what the engine will load or refuse
 ```
 
 - `hooks/register.tsx`: the hooks, the live numbers, the canary check and the phrase pane.
@@ -53,75 +68,4 @@ claude plugin validate ./stardeck   # what the engine will load or refuse
 
 ## License
 
-MIT.
-
----
-
-## Fork notes: `display-only` branch
-
-Fork of `orzanai/stardeck` v0.1.3 at commit `75ecca26a82fe00becda345552d07433a90c4c40`. Local review and edits are in commit `dd72932` (the notes below were added after it). The upstream sections above still describe the original plugin, including features this branch removed.
-
-### SkillSpector report on the original (before)
-
-`skillspector scan <repo> --no-llm` (v2.13.9) on `75ecca2`:
-
-- Score 34/100, severity MEDIUM, recommendation CAUTION.
-- 14 issues, all HIGH, all rule SC3 "Obfuscated Code" at 60% confidence, in seven places in `hooks/make-colors.js` (lines 618, 620, 701-705).
-- Two analyzers degraded (`bundled_execution_surface`, `static_patterns_tool_misuse`), plus parser-limit notices.
-
-### Changes
-
-- Removed `hooks/make-colors.js` and `hooks/make-colors.d.ts` (vendored theme helper) and the theme override that used it.
-- Removed `hooks/scene.ts` and the desktop starfield backdrop.
-- Removed the welcome-line and placeholder text rewrites.
-- Removed the `git` subprocess calls (status, remote, symbolic-ref, for-each-ref, rev-list) and the agent list polling.
-- Removed the `tool.call` hooks (Edit/Write/Bash/TaskStop) and the `prompt.submit` hook that tracked background shells.
-- Removed `assets/preview.gif` and the scene-size test; updated the `plugin.json` description.
-- Kept: the usage, context and prompt-cache gauges, turn tokens, and the `session.start`, `session.measure`, `turn.*` and `ui.render` (AbovePrompt) hooks, with a 1s countdown timer and a 30s usage refresh.
-- Added placeholder slots in `hooks/deck.ts`, so a new tab's deck is the same size before the first reply (it otherwise grows when the first data arrives). Gauges that have no data yet show as empty slots.
-- The git and running-count display code in `hooks/line.ts` and `hooks/deck.ts` is dead, because those fields are now always empty.
-
-### Why
-
-- The SC3 findings were in the vendored color tables, long hex strings that read as encoded payloads. Most likely false positives, but they can't be cleared without reading them, and they only served the theme override. Removing the theme removed the file and the findings.
-- The other removals are not SkillSpector fixes. They make the plugin display-only: no theme, backdrop or text changes, no subprocesses, and no hooks on tool calls or prompts.
-
-### SkillSpector report on this branch (after)
-
-`skillspector scan . --no-llm`: score 0/100, severity LOW, recommendation CAUTION. No SC3 findings. The same two analyzers are still degraded. The plugin was not compiled or unit-tested here; it was tested live against `/usage` and `/context`.
-
-### SkillSpector report after the canary changes
-
-`skillspector scan <export of HEAD> --no-llm` (v2.13.9), on `ac75190`: score 22/100, severity MEDIUM, recommendation CAUTION. One finding: HIGH AS1 "Agent Config Directory Access" at `README.md:130`, a false positive, because that line only names `~/.claude/settings.json` as the place for the optional `canaryPhrase` option; the plugin never reads or writes it. No findings in the plugin code. Four analyzers degraded, plus parse-limit notices for `hooks/deck.ts`, `hooks/line.ts` and `hooks/register.tsx`.
-
-Scan an export (`git archive HEAD`), not the working folder: the engine writes `.claude-plugin/types/` there (git-ignored, not part of the repo), and scanning it scores 100/100 CRITICAL from the engine's own type files.
-
-### Updates
-
-Nothing updates automatically. Upstream changes must be merged into this fork, reviewed and rescanned.
-
-### Canary icon (added on this branch)
-
-A bird icon at the end of the deck (and a short mark in the terminal line). Yellow while the session is following the rule that every final answer starts with the phrase set by the user: clicking the deck opens a small pane to type it, or it comes from the plugin's `canaryPhrase` setting. When a main-loop `turn.complete` has a non-empty answer that does not start with it, the icon turns red with a ring and a slash, the LED turns red, and it stays that way for the session (start a new tab).
-
-Data access note: this reads the final answer text of each turn in the `turn.complete` hook, only to compare its first characters. Only a true/false flag is kept; the text is not stored, logged or sent anywhere. Aborted, error and refused turns and empty answers are ignored, and subagent turns are skipped.
-
-#### What the canary is for
-
-It is a drift detector, named after the canary in a coal mine. Long sessions, context compaction and summaries can silently drop standing instructions. This fork uses one such instruction as the probe: the user's global `CLAUDE.md` tells the model to start every reply with a fixed phrase, and the canary checks that it still does. If the phrase disappears, the model has probably lost that file's instructions, which is a signal to start a fresh session before trusting anything else it says it is following.
-
-- **Yellow bird:** every main-loop final answer so far has started with the phrase.
-- **Red ringed and struck-through bird, red LED:** at least one answer did not. It stays red for the rest of the session, because one miss is enough to show the instructions were lost at some point.
-- **Grey bird (terminal: `🐤 off`):** no canary is declared, so nothing is checked.
-- **Setting the phrase:** click the deck (desktop), type a phrase in the pane and press Enter. **Turn off** clears it and resets the text box to its empty default. The phrase is kept in the plugin store, so it persists across sessions and takes precedence over the setting below. Saving shows a toast: reload plugins or start a new session to be sure it applies (the phrase already applies in the current session). Put a matching instruction in your global `~/.claude/CLAUDE.md` so the model uses it (for example, "Start every reply with `Jonathan,`").
-- **Default:** off. A new user sees the grey bird until a phrase is added. The plugin's `canaryPhrase` option (empty by default) can supply one instead, in `~/.claude/settings.json`:
-
-  ```json
-  "pluginConfigs": { "stardeck@stardeck": { "options": { "canaryPhrase": "Jonathan," } } }
-  ```
-
-- **No file reads:** the plugin never reads `CLAUDE.md`. A hooks module may not use Node modules, and reading the file through `$.fs` stopped the deck from showing in the desktop app. A reload of the plugin clears a red state, so the check starts again with whatever phrase is set.
-- **Terminal:** the `🐤 off` mark is text only and cannot be clicked; set the phrase from the desktop deck or the option.
-- **Not possible:** a plugin cannot run `/reload-plugins` for you; the desktop app refuses it ("isn't available over a remote connection").
-- **Tested live:** the red state was confirmed by sending one reply that deliberately did not start with the phrase.
-- **Limits:** it checks one phrase, so it shows that one rule is being followed, not that all rules are. Turns with an empty answer, or that were aborted, errored or refused, are ignored, and so are subagent turns. A user-requested one-off exception, like the test above, trips it too.
+[MIT](LICENSE). Original work copyright orzanai; changes in this fork copyright jmcgeeuva.
