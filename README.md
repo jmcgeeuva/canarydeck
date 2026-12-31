@@ -13,6 +13,8 @@ claude plugin marketplace add jmcgeeuva/stardeck
 claude plugin install canarydeck@canarydeck
 ```
 
+**If the installer warns you:** depending on your setup, Claude Code may say that "A hook may approve or rewrite every tool call before you're asked", and that it couldn't check what the hook does. That is a worst-case notice about a plugin whose code it couldn't check, not something it found in this one. canarydeck has no tool-call hooks: it only listens for the session, turn and display events (`session.start`, `session.measure`, `turn.start`, `turn.step`, `turn.complete` and `ui.render`). To check for yourself, run `claude plugin validate .` in a clone, which lists every hook and call, or read [`hooks/register.tsx`](hooks/register.tsx).
+
 To remove it: `claude plugin uninstall canarydeck@canarydeck && claude plugin marketplace remove canarydeck`.
 
 ## Set up the canary
@@ -22,9 +24,19 @@ Long sessions, context compaction and summaries can silently drop your standing 
 1. Add a line to your global `~/.claude/CLAUDE.md`, for example: ``Start every reply with `Captain,` ``
 2. Click the deck in the desktop app, type the same phrase (`Captain,`) and press Enter.
 
-- **Yellow bird:** every final answer so far has started with the phrase.
-- **Red bird with a ring and a slash:** at least one answer did not. It stays red for the session, a sign to start a fresh one before trusting that Claude still has your other instructions.
-- **Grey bird:** no phrase is set, so nothing is checked. This is the default.
+### What the bird tells you
+
+**Yellow:** every final answer so far has started with the phrase. This is the bird in the picture at the top.
+
+**Red, with a ring and a slash:** at least one answer did not. The health light on the left turns red too. It stays that way for the session, a sign to start a fresh one before trusting that Claude still has your other instructions.
+
+![the deck with a red canary, ringed and struck through, and a red health light](assets/canary-red.png)
+
+**Grey:** no phrase is set, so nothing is checked. This is the default until you set one up.
+
+![the deck with a grey canary, because no phrase is set](assets/canary-grey.png)
+
+<sub>The red and grey pictures are drawn by the plugin's own deck code with sample numbers.</sub>
 
 It checks one phrase, so it is a drift signal, not proof that every rule is being followed. In a terminal the deck can't be clicked: set the phrase with the `canaryPhrase` option instead. That option and the finer details are in the [fork notes](FORK_NOTES.md#canary-icon-added-on-this-branch).
 
